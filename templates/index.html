@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Downtime AI Copilot</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⏱️</div>
+        <div>
+          <h1>Downtime AI Copilot</h1>
+          <p>ERP · MII · ME · CAP · BTP</p>
+        </div>
+      </div>
+
+      <div class="group-title">Perfiles</div>
+      <button class="nav blue" onclick="loadProfile('Gerencia')">👔 Gerencia</button>
+      <button class="nav green" onclick="loadProfile('Finanzas')">💰 Finanzas</button>
+      <button class="nav purple" onclick="loadProfile('Ventas')">🛒 Ventas</button>
+      <button class="nav orange" onclick="loadProfile('Producción')">🏭 Producción</button>
+      <button class="nav cyan" onclick="loadProfile('Plantas')">🏢 Plantas</button>
+
+      <div class="group-title">Simuladores SAP</div>
+      <button class="nav dark" onclick="runSim('ERP')">ERP</button>
+      <button class="nav dark" onclick="runSim('MII')">MII</button>
+      <button class="nav dark" onclick="runSim('ME')">ME</button>
+      <button class="nav dark" onclick="runSim('CAP')">CAP</button>
+      <button class="nav dark" onclick="runSim('BTP')">BTP</button>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div>
+          <h2>Dashboard interactivo de Downtime</h2>
+          <p>Aplicación vertical, colorida y ejecutiva para controlar paradas, pérdidas económicas, órdenes en riesgo, clientes críticos, causas raíz y acciones sugeridas por perfil.</p>
+        </div>
+        <div class="live">● Tiempo real</div>
+      </section>
+
+      <section class="cards">
+        <div class="card c1"><span>Downtime Mes</span><strong id="downtime">--</strong><small>horas</small></div>
+        <div class="card c2"><span>Costo Mes</span><strong id="cost_month">--</strong><small>USD k</small></div>
+        <div class="card c3"><span>Costo Semana</span><strong id="cost_week">--</strong><small>USD k</small></div>
+        <div class="card c4"><span>Microparadas</span><strong id="microstops">--</strong><small>horas</small></div>
+        <div class="card c5"><span>Disponibilidad</span><strong id="availability">--</strong><small>%</small></div>
+        <div class="card c6"><span>OTIF</span><strong id="otif">--</strong><small>%</small></div>
+        <div class="card c7"><span>Pedidos Riesgo</span><strong id="orders_risk">--</strong><small>órdenes</small></div>
+        <div class="card c8"><span>Clientes Riesgo</span><strong id="clients_risk">--</strong><small>cuentas</small></div>
+        <div class="card c9"><span>Ahorro Potencial</span><strong id="savings">--</strong><small>USD k</small></div>
+        <div class="card c10"><span>Backlog</span><strong id="backlog">--</strong><small>órdenes</small></div>
+      </section>
+
+      <section class="content">
+        <div class="col">
+          <div class="panel">
+            <div class="panel-head"><h3>Barras de control</h3><span>compacto</span></div>
+            <div class="metric"><label>Downtime vs meta</label><b id="lbl_downtime"></b><div class="bar"><i id="bar_downtime"></i></div></div>
+            <div class="metric"><label>Disponibilidad</label><b id="lbl_availability"></b><div class="bar"><i id="bar_availability"></i></div></div>
+            <div class="metric"><label>Calidad</label><b id="lbl_quality"></b><div class="bar"><i id="bar_quality"></i></div></div>
+            <div class="metric"><label>Recuperación</label><b id="lbl_recovery"></b><div class="bar"><i id="bar_recovery"></i></div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Resumen operacional</h3><span>en vivo</span></div>
+            <div class="mini-grid">
+              <div class="mini success"><strong id="line_critical">--</strong><span>Línea crítica</span></div>
+              <div class="mini warning"><strong id="cause_top">--</strong><span>Causa principal</span></div>
+              <div class="mini danger"><strong id="plant_critical">--</strong><span>Planta crítica</span></div>
+            </div>
+            <div class="info-row"><span>Eventos MII</span><strong id="mii_events">--</strong></div>
+            <div class="info-row"><span>Órdenes ME</span><strong id="me_orders">--</strong></div>
+            <div class="info-row"><span>Casos ERP</span><strong id="erp_cases">--</strong></div>
+            <div class="info-row"><span>Impacto margen</span><strong id="margin_impact">--</strong></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Simuladores SAP</h3><span>clic funcional</span></div>
+            <div class="sim-grid">
+              <button onclick="runSim('ERP')">ERP</button>
+              <button onclick="runSim('MII')">MII</button>
+              <button onclick="runSim('ME')">ME</button>
+              <button onclick="runSim('CAP')">CAP</button>
+              <button onclick="runSim('BTP')">BTP</button>
+            </div>
+            <div id="simResult" class="sim-result">Selecciona un simulador SAP para ver la respuesta.</div>
+          </div>
+        </div>
+
+        <div class="col wide">
+          <div id="profilePanel" class="panel profile-panel">
+            <h3>Selecciona un perfil</h3>
+            <p>Aquí verás preguntas dinámicas, respuestas automáticas y foco por perfil.</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Preguntas dinámicas</h3><span>por perfil</span></div>
+            <div id="questions" class="questions"></div>
+          </div>
+
+          <div id="answerPanel" class="panel answer-panel">
+            <h3>Respuesta automática</h3>
+            <p>Haz clic en una pregunta para desplegar KPI, análisis, acción y fuente SAP.</p>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="panel">
+            <div class="panel-head"><h3>Score de plantas</h3><span>comparativo</span></div>
+            <div class="ring-wrap">
+              <div class="ring"><div class="ring-in"><strong id="plant_score">--</strong><span>score</span></div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Vista comercial y digital</h3><span>integración</span></div>
+            <div class="info-row"><span>Ventas Mes</span><strong id="sales_month">--</strong></div>
+            <div class="info-row"><span>Apps CAP</span><strong id="cap_apps">--</strong></div>
+            <div class="info-row"><span>Flows BTP</span><strong id="btp_flows">--</strong></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Acciones sugeridas</h3><span>prioridad</span></div>
+            <div id="actions" class="actions"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
